@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CameraScanner from "@/components/CameraScanner";
 
 export default function ScannerPage() {
   return (
@@ -25,27 +26,7 @@ export default function ScannerPage() {
           Keep it centered inside the scanning area.
         </p>
 
-        <div className="camera-container">
-          <div className="camera-placeholder">
-            <div className="scan-frame">
-              <span className="corner top-left" />
-              <span className="corner top-right" />
-              <span className="corner bottom-left" />
-              <span className="corner bottom-right" />
-
-              <span className="camera-icon">⌚</span>
-
-              <span className="camera-message">
-                CAMERA PREVIEW
-              </span>
-            </div>
-          </div>
-
-          <div className="camera-status">
-            <span className="status-dot" />
-            Waiting for camera
-          </div>
-        </div>
+        <CameraScanner />
 
         <div className="scanner-instructions">
           <h3>For the best results</h3>
