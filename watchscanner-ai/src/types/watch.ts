@@ -1,12 +1,22 @@
-export interface Watch {
-  brand: string;
-  model: string;
-  reference: string;
-  estimatedYear: string;
-  movement: string;
-  caseMaterial: string;
-  diameter: string;
-  originalPrice: string;
-  estimatedMarketValue: string;
+
+export type IdentificationStatus =
+  | "identified"
+  | "uncertain"
+  | "unknown";
+
+export interface WatchAttribute<T> {
+  value: T | null;
   confidence: number;
+  evidence: string;
+  status: IdentificationStatus;
+}
+
+export interface Watch {
+  brand: WatchAttribute<string>;
+  model: WatchAttribute<string>;
+  reference: WatchAttribute<string>;
+  estimatedYear: WatchAttribute<string>;
+  movement: WatchAttribute<string>;
+  caseMaterial: WatchAttribute<string>;
+  caseDiameter: WatchAttribute<string>;
 }

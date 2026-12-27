@@ -1,118 +1,159 @@
-import Link from "next/link";
-import type { Watch } from "@/types/watch";
+
+"use client";
+
+import type { Watch, WatchAttribute } from "@/types/watch";
+import { useEffect, useState } from "react";
 
 const demoWatch: Watch = {
-  brand: "Rolex",
-  model: "Submariner Date",
-  reference: "126610LN",
-  estimatedYear: "2020 - 2023",
-  movement: "Automatic",
-  caseMaterial: "Oystersteel",
-  diameter: "41 mm",
-  originalPrice: "€ 10.000 - € 11.000",
-  estimatedMarketValue: "€ 11.000 - € 14.000",
-  confidence: 87,
+  brand: {
+    value: "Rolex",
+    confidence: 99,
+    evidence: "Rolex logo clearly visible on the dial.",
+    status: "identified",
+  },
+  model: {
+    value: "Submariner Date",
+    confidence: 95,
+    evidence: "Recognizable Submariner design.",
+    status: "identified",
+  },
+  reference: {
+    value: "126610LN",
+    confidence: 85,
+    evidence: "Illustrative reference number for this demo.",
+    status: "identified",
+  },
+  estimatedYear: {
+    value: "2020 - 2023",
+    confidence: 80,
+    evidence: "Illustrative production period.",
+    status: "uncertain",
+  },
+  movement: {
+    value: "Automatic",
+    confidence: 99,
+    evidence: "Illustrative specification.",
+    status: "identified",
+  },
+  caseMaterial: {
+    value: "Oystersteel",
+    confidence: 99,
+    evidence: "Illustrative specification.",
+    status: "identified",
+  },
+  caseDiameter: {
+    value: "41 mm",
+    confidence: 99,
+    evidence: "Illustrative specification.",
+    status: "identified",
+  },
 };
 
-export default function ResultsPage() {
+function getStatusLabel(status: WatchAttribute<string>["status"]) {
+  switch (status) {
+    case "identified":
+      return "Identified";
+    case "uncertain":
+      return "Uncertain";
+    case "unknown":
+      return "Unknown";
+  }
+}
+
+function WatchProperty({
+  label,
+  attribute,
+}: {
+  label: string;
+  attribute: WatchAttribute<string>;
+}) {
   return (
-    <main className="results-page">
-      <header className="scanner-header">
-        <Link href="/scanner" className="back-link">
-          ← Back to scanner
-        </Link>
+    <div className="result-property">
+      <div>
+        <span>{label}</span>
+        <strong>{attribute.value ?? "Unknown"}</strong>
+      </div>
 
-        <span className="scanner-title">
-          WATCHSCANNER AI
-        </span>
-      </header>
+      <div>
+        <span>{getStatusLabel(attribute.status)}</span>
+        <span>{attribute.confidence}%</span>
+      </div>
 
-      <section className="results-content">
-        <span className="eyebrow">
-          IDENTIFICATION COMPLETE
-        </span>
+      <div
+        className="confidence-bar"
+        role="progressbar"
+        aria-valuenow={attribute.confidence}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`${label} confidence`}
+      >
+        <div
+          className="confidence-fill"
+          style={{ width: `${attribute.confidence}%` }}
+        />
+      </div>
 
-        <h1>Watch identified</h1>
+      <details>
+        <summary>Evidence</summary>
+        <p>{attribute.evidence}</p>
+      </details>
+    </div>
+  );
+}
 
-        <p className="results-description">
-          Here is what we discovered about your watch.
+export default function ResultsPage() {
+  const [watch, setWatch] = useState<Watch>(demoWatch);
+  const [isRealResult, setIsRealResult] = useState(false);
+
+  useEffect(() => {
+    const storedResult = sessionStorage.getItem("watchAnalysis");
+
+    if (storedResult) {
+      try {
+        const parsedResult = JSON.parse(storedResult) as Watch;
+
+        setWatch(parsedResult);
+        setIsRealResult(true);
+      } catch (error) {
+        console.error("Could not read watch analysis:", error);
+      }
+    }
+  }, []);
+
+  return (
+    <main className="page-container">
+      <h1>Watch Identification</h1>
+
+      <p className="subtitle">
+        AI-powered watch recognition
+      </p>
+
+      <section className="result-card">
+        <span className="result-label">Identified brand</span>
+        <h2>{watch.brand.value ?? "Unknown"}</h2>
+        <h3>{watch.model.value ?? "Unknown model"}</h3>
+        <p>
+          Reference: {watch.reference.value ?? "Unknown"}
         </p>
-
-        <div className="watch-result-card">
-          <div className="watch-result-image">
-            <span>⌚</span>
-          </div>
-
-          <div className="watch-result-details">
-            <span className="eyebrow">
-              {demoWatch.brand}
-            </span>
-
-            <h2>{demoWatch.model}</h2>
-
-            <p>Reference: {demoWatch.reference}</p>
-          </div>
-        </div>
-
-        <div className="confidence-card">
-          <div className="confidence-header">
-            <span>AI recognition confidence</span>
-            <strong>{demoWatch.confidence}%</strong>
-          </div>
-
-          <div className="confidence-bar">
-            <div
-              className="confidence-progress"
-              style={{ width: `${demoWatch.confidence}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="price-grid">
-          <article className="price-card">
-            <span>ORIGINAL RETAIL PRICE</span>
-            <strong>{demoWatch.originalPrice}</strong>
-          </article>
-
-          <article className="price-card highlight">
-            <span>ESTIMATED MARKET VALUE</span>
-            <strong>{demoWatch.estimatedMarketValue}</strong>
-          </article>
-        </div>
-
-        <section className="specifications">
-          <h3>Watch specifications</h3>
-
-          <div className="spec-row">
-            <span>Estimated production year</span>
-            <strong>{demoWatch.estimatedYear}</strong>
-          </div>
-
-          <div className="spec-row">
-            <span>Movement</span>
-            <strong>{demoWatch.movement}</strong>
-          </div>
-
-          <div className="spec-row">
-            <span>Case material</span>
-            <strong>{demoWatch.caseMaterial}</strong>
-          </div>
-
-          <div className="spec-row">
-            <span>Case diameter</span>
-            <strong>{demoWatch.diameter}</strong>
-          </div>
-        </section>
-
-        <p className="demo-disclaimer">
-          DEMO DATA – These values are illustrative and
-          have not been verified against market sources.
-        </p>
-
-        <Link href="/scanner" className="scan-button">
-          Scan another watch →
-        </Link>
       </section>
+
+      <section className="result-section">
+        <h2>Identification details</h2>
+
+        <WatchProperty label="Brand" attribute={watch.brand} />
+        <WatchProperty label="Model" attribute={watch.model} />
+        <WatchProperty label="Reference" attribute={watch.reference} />
+        <WatchProperty label="Production year" attribute={watch.estimatedYear} />
+        <WatchProperty label="Movement" attribute={watch.movement} />
+        <WatchProperty label="Case material" attribute={watch.caseMaterial} />
+        <WatchProperty label="Case diameter" attribute={watch.caseDiameter} />
+      </section>
+
+      {!isRealResult && (
+        <p className="subtitle">
+          Demo data only. Values have not been independently verified.
+        </p>
+      )}
     </main>
   );
 }
