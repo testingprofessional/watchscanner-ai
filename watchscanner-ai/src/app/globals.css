@@ -610,7 +610,7 @@ footer {
 .camera-preview {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   background: #080808;
   border: 1px solid #383838;
@@ -623,7 +623,7 @@ footer {
   z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .camera-placeholder {
